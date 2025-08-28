@@ -1,0 +1,57 @@
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/logger.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    auth.onAuthStateChanged(user => {
+      if (!user) window.location.href = 'index.html';
+      db.collection('users').doc(user.uid).get().then(doc => {
+        if (doc.data().role !== 'admin') window.location.href = 'user.html';
+      });
+    });
+    listenSchedules(schedules => renderSchedules(schedules));
+  </script>
+</head>
+<body>
+  <h1>Admin Dashboard</h1>
+  <button onclick="logoutUser()">Logout</button>
+  <h2>Add Doctor</h2>
+  <form id="doctorForm" onsubmit="addDoctor({name: this.name.value, specialty: this.specialty.value, contact: this.contact.value}); return false;">
+    <input type="text" name="name" placeholder="Name" required>
+    <input type="text" name="specialty" placeholder="Specialty" required>
+    <input type="text" name="contact" placeholder="Contact" required>
+    <button type="submit">Add Doctor</button>
+  </form>
+  <h2>Add Schedule</h2>
+  <form id="scheduleForm" onsubmit="postSchedule({dateTime: new Date(this.dateTime.value), otId: this.otId.value, anesthesiaType: this.anesthesiaType.value, anesthesiologist: this.anesthesiologist.value, surgeon: this.surgeon.value, status: this.status.value, isEmergency: this.isEmergency.checked}); return false;">
+    <input type="datetime-local" name="dateTime" required>
+    <input type="text" name="otId" placeholder="OT ID" required>
+    <input type="text" name="anesthesiaType" placeholder="Anesthesia Type" required>
+    <input type="text" name="anesthesiologist" placeholder="Anesthesiologist" required>
+    <input type="text" name="surgeon" placeholder="Surgeon" required>
+    <select name="status" required>
+      <option value="scheduled">Scheduled</option>
+      <option value="emergency">Emergency</option>
+    </select>
+    <label><input type="checkbox" name="isEmergency"> Emergency</label>
+    <button type="submit">Post Schedule</button>
+  </form>
+  <h2>Schedules</h2>
+  <div id="schedules-list"></div>
+</body>
+</html>
+
